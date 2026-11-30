@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 14.3.1
+
+### Changed
+- **Foundry 14.371**: Verified with Foundry 14.371. Nothing else changes.
+
 ## 14.3.0
 
 ### Added
