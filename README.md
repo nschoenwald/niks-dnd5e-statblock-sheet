@@ -1,6 +1,8 @@
 # Nik's DnD5e Statblock Sheet
 
 ![Foundry v14](https://img.shields.io/badge/Foundry-v14-orange)
+[![Latest Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-dnd5e-statblock-sheet/latest/module.zip?label=latest%20downloads)](https://github.com/nschoenwald/niks-dnd5e-statblock-sheet/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-dnd5e-statblock-sheet/module.zip?label=total%20downloads)](https://github.com/nschoenwald/niks-dnd5e-statblock-sheet/releases)
 
 **Nik's DnD5e Statblock Sheet** shows D&D 5e NPCs as compact stat blocks, just like the ones in the books. Everything
 you need at the table is clickable. When you want to change something, switch to edit mode and you get the full dnd5e
