@@ -184,17 +184,83 @@
     }
 }
 
-.actor.niks-statblock-sheet .statblock-hp-text {
+.actor.niks-statblock-sheet :is(.statblock-hp-text, .statblock-size-text) {
     cursor: pointer;
+}
+
+.actor.niks-statblock-sheet .statblock-size-text:hover {
+    text-decoration: underline;
+}
+
+.actor.niks-statblock-sheet .statblock-size-select {
+    width: auto;
 }
 
 .actor.niks-statblock-sheet .statblock-hp-input {
     width: 36px;
 }
 
-/* Editable hit points: the inputs and the temp HP field without temp HP show only while editing */
-.actor.niks-statblock-sheet .statblock-editable:not(.statblock-editing) :is(.statblock-hp-input, .statblock-edit-only),
-.actor.niks-statblock-sheet .statblock-editing .statblock-hp-text {
+/* Trackers for limited uses, recharge and legendary actions and resistances */
+.actor.niks-statblock-sheet .statblock .statblock-tracker {
+    margin: 0 4px;
+    white-space: nowrap;
+    font-style: normal;
+}
+
+.actor.niks-statblock-sheet .statblock .statblock-tracker.pips {
+    display: inline-flex;
+    gap: 3px;
+    padding: 0;
+    margin-right: 2px;
+    vertical-align: middle;
+}
+
+.actor.niks-statblock-sheet .statblock .name + .statblock-tracker.pips {
+    margin-right: 5px;
+}
+
+.actor.niks-statblock-sheet .statblock .statblock-header .statblock-tracker-line:last-child {
+    margin-bottom: 8px;
+}
+
+.actor.niks-statblock-sheet .statblock .statblock-tracker .pip {
+    --pip-size: 11px;
+    /* dnd5e turns off buttons in stat block actions (display: contents, pointer-events: none) */
+    display: block;
+    pointer-events: auto;
+    flex: none;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid var(--statblock-pip-color);
+    background: transparent;
+    box-shadow: none;
+
+    &.filled {
+        background: var(--statblock-pip-color);
+    }
+
+    &:disabled {
+        opacity: 1;
+        cursor: default;
+    }
+
+    &:not(:disabled) {
+        cursor: pointer;
+
+        &:is(:hover, :focus-visible) {
+            box-shadow: 0 0 5px var(--statblock-pip-color);
+        }
+    }
+}
+
+/* The color of the stat block's section titles, which dnd5e sets for both themes and rule sets */
+.actor.niks-statblock-sheet .statblock {
+    --statblock-pip-color: var(--dnd5e-statblock-text-header);
+}
+
+/* Editable hit points and size: the inputs and the temp HP field without temp HP show only while editing */
+.actor.niks-statblock-sheet .statblock-editable:not(.statblock-editing) :is(.statblock-hp-input, .statblock-size-select, .statblock-edit-only),
+.actor.niks-statblock-sheet .statblock-editing :is(.statblock-hp-text, .statblock-size-text) {
     display: none;
 }
 

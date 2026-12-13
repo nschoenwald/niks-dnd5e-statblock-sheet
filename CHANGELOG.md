@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## 14.4.0
+
+### Added
+- **Change the size from the stat block**: Click the creature's size below its name (e.g. "Large") and pick another one, without switching to edit mode.
+- **Legendary actions and resistances**: The stat block shows how many are left as small circles. Click them to spend or restore one.
+- **Limited uses and recharge**: Abilities with limited uses or recharge show what is left in the same way, and so do limited spells ("1/Day Each").
+
+### Fixed
+- Actions without a description, or with plain text only, no longer lose their name.
+
+### Changed
+- Requires Foundry 14.371 and D&D 5e 6.1.2 or newer.
+
 ## 14.3.1
 
 ### Changed

@@ -14,8 +14,8 @@ Based on [5e Statblock Sheet](https://github.com/Aioros/5e-statblock-sheet) by A
 
 ## Compatibility
 
-- **Foundry VTT**: V14
-- **System**: D&D 5e 6.0 and 6.1
+- **Foundry VTT**: V14 (14.371 or newer)
+- **System**: D&D 5e 6.1.2 or newer
 - **Languages**: English and German.
 
 ---
@@ -45,6 +45,10 @@ layouts of the two rule sets. Pick one in the NPC's sheet configuration, or set 
 - Click the hit points to edit them together with the temporary hit points: type a new value, `+5` / `-5` to change
   them, or `=5` to set them. Tab moves between the two fields, Enter or clicking elsewhere saves, Escape cancels.
   Temporary hit points also show next to the hit points whenever the NPC has any.
+- Click the creature's size below its name to pick another one.
+- Small circles show what is left of limited uses, recharge abilities, limited spells ("1/Day Each"), legendary actions
+  and legendary resistances. Click a filled circle to spend a use, an empty one to restore it. With more than 10 uses
+  you get a number to edit instead.
 
 ### View controls
 

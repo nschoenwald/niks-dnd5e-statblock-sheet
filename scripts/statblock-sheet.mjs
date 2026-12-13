@@ -6,6 +6,9 @@ export const STORAGE_PREFIX = `${MODULE_ID}.sheetPrefs.`;
 /** Zoom limits and step of the zoom buttons. */
 const ZOOM = { min: 0.4, max: 2.5, step: 0.15 };
 
+/** Uses trackers show pips up to this maximum, and an editable number above it. */
+const MAX_PIPS = 10;
+
 const TextEditor = foundry.applications.ux.TextEditor.implementation;
 
 /**
@@ -196,11 +199,14 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
         this.#renderLayout(context);
         this.#renderControls(context);
         await this.#renderActions();
+        this.#renderLegendaryTrackers();
+        this.#renderUsesTrackers();
         if (this.rulesVersion === "2024") {
             this.#linkInitiative(context);
             this.#linkGear();
         }
         this.#linkAbilities();
+        this.#renderSize();
         this.#renderHitPoints();
         this.#linkSkills();
         this.#activateItemLinks();
@@ -329,8 +335,140 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
             while ((action.children.length === 1) && (action.children[0].tagName === "DIV")) {
                 action.children[0].outerHTML = action.children[0].innerHTML;
             }
-            action.firstElementChild?.prepend(enrichedName);
+            // Descriptions without any markup (or no text at all) have no element to put the name in
+            if (!action.firstElementChild) {
+                const paragraph = document.createElement("p");
+                paragraph.append(...action.childNodes);
+                action.append(paragraph);
+            }
+            action.firstElementChild.prepend(enrichedName);
         }
+    }
+
+    /**
+     * Show the remaining legendary actions in the section's title, and the remaining legendary resistances behind the
+     * trait's name. Without that section or trait, they get their own line below the stat block's header.
+     */
+    #renderLegendaryTrackers() {
+        const places = {
+            legact: ["DND5E.LegendaryAction", ".statblock-actions.legendary .statblock-actions-title"],
+            legres: ["DND5E.LegendaryResistance", '.statblock-action[data-identifier="legendary-resistance"] .name']
+        };
+        for (const [key, [i18n, selector]] of Object.entries(places)) {
+            const { max, spent } = this.actor.system.resources[key];
+            if (!max) continue;
+            const tracker = this.#createTracker({
+                max, spent,
+                label: `${i18n}.Remaining`,
+                save: value => this.actor.update({ [`system.resources.${key}.spent`]: value })
+            });
+            const place = this.element.querySelector(`.statblock ${selector}`);
+            if (key === "legact") place?.append(tracker);
+            else place?.after(tracker);
+            if (place) continue;
+            const line = document.createElement("div");
+            line.classList.add("statblock-tracker-line");
+            line.append(`${game.i18n.localize(`${i18n}.LabelPl`)} `, tracker);
+            this.element.querySelector(".statblock-header")?.append(line);
+        }
+    }
+
+    /**
+     * Show the remaining uses (and recharge) of the stat block's items: behind the name for uses of the item or of its
+     * only activity, behind the spell's link for spells cast by the item (e.g. "1/Day Each"), and in a list below the
+     * description for uses of other activities.
+     */
+    #renderUsesTrackers() {
+        for (const action of this.element.querySelectorAll(".statblock-action[data-id]")) {
+            const item = this.actor.items.get(action.dataset.id);
+            if (!item) continue;
+            // Already shown by #renderLegendaryTrackers
+            if ((item.identifier === "legendary-resistance") && this.actor.system.resources.legres.max) continue;
+            const name = action.querySelector(".name");
+            const { uses } = item.system;
+            if (uses?.max) name?.after(this.#createTracker({
+                max: uses.max, spent: uses.spent,
+                label: "DND5E.UsesAvailable",
+                save: spent => item.update({ "system.uses.spent": spent })
+            }));
+
+            const listed = [];
+            for (const activity of item.system.activities ?? []) {
+                if (!activity.uses?.max) continue;
+                const tracker = this.#createTracker({
+                    max: activity.uses.max, spent: activity.uses.spent,
+                    label: "DND5E.UsesAvailable",
+                    save: spent => item.updateActivity(activity.id, { "uses.spent": spent })
+                });
+                const { cachedSpell } = activity;
+                const link = activity.spell?.uuid ? this.#findItemLink(action, [cachedSpell?.uuid, activity.spell.uuid]) : null;
+                if (link) link.after(tracker);
+                else if (name && !uses?.max && (item.system.activities.size === 1)) name.after(tracker);
+                else listed.push([cachedSpell?.name ?? activity.name, tracker]);
+            }
+            if (!listed.length) continue;
+            const list = document.createElement("p");
+            list.classList.add("statblock-tracker-line");
+            listed.forEach(([label, tracker], i) => list.append(`${i ? ", " : ""}${label} `, tracker));
+            action.append(list);
+        }
+    }
+
+    /**
+     * Find the link to an item in an action's description.
+     * @param {HTMLElement} action
+     * @param {string[]} uuids  UUIDs the link can point to.
+     * @returns {HTMLElement|undefined}
+     */
+    #findItemLink(action, uuids) {
+        return Array.from(action.querySelectorAll(".content-link[data-uuid], .roll-link-group[data-roll-item-uuid]"))
+            .find(link => uuids.includes(link.dataset.uuid ?? link.dataset.rollItemUuid));
+    }
+
+    /**
+     * Create a tracker for limited uses: a pip per use, filled while it is available, or an editable number if there
+     * are too many for pips. Clicking a pip works as in dnd5e's NPC header: the last filled pip is spent, an empty one
+     * is restored.
+     * @param {object} config
+     * @param {number} config.max                     Maximum uses.
+     * @param {number} config.spent                   Spent uses.
+     * @param {string} config.label                   Localization key describing the remaining uses.
+     * @param {(spent: number) => void} config.save   Saves the new number of spent uses.
+     * @returns {HTMLElement}
+     */
+    #createTracker({ max, spent, label, save }) {
+        const value = Math.clamp(max - spent, 0, max);
+        const description = `${game.i18n.localize(label)}: ${value} / ${max}`;
+        const tracker = document.createElement("span");
+        tracker.classList.add("statblock-tracker");
+        tracker.dataset.tooltip = description;
+
+        if (max > MAX_PIPS) {
+            const number = this.#createEditableNumber("value", value, max);
+            number.input.ariaLabel = description;
+            tracker.append(...number.elements, ` / ${max}`);
+            this.#makeEditable(tracker, [number], () => {
+                const newValue = dnd5e.utils.parseInputDelta(number.input, { value });
+                if ((newValue === undefined) || (newValue === "")) return;
+                const remaining = Math.max(0, Math.trunc(newValue));
+                if (remaining !== value) save(max - remaining);
+            });
+            return tracker;
+        }
+
+        tracker.classList.add("pips");
+        for (let n = 1; n <= max; n++) {
+            const pip = document.createElement("button");
+            pip.type = "button";
+            pip.classList.add("pip");
+            pip.classList.toggle("filled", n <= value);
+            pip.disabled = !this.isEditable;
+            pip.ariaLabel = description;
+            pip.ariaPressed = String(n <= value);
+            pip.addEventListener("click", () => save(max - (n === value ? n - 1 : n)));
+            tracker.append(pip);
+        }
+        return tracker;
     }
 
     /**
@@ -402,6 +540,71 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
     }
 
     /**
+     * Make the creature's size in the tag line (e.g. "Large Dragon, Lawful Evil") editable: clicking it shows a select,
+     * and choosing a size saves it. A size or tag text set in the stat block override is left as it is, since changing
+     * the actor's size wouldn't change that text.
+     */
+    #renderSize() {
+        const tag = this.element.querySelector(".statblock-tags");
+        const override = this.actor.flags.dnd5e?.statBlockOverride ?? {};
+        if (!tag || !this.isEditable || (override.tag ?? override.size ?? null) !== null) return;
+
+        // The 2014 stat block shows the tag line in lower case, so ignore case
+        const label = CONFIG.DND5E.actorSizes[this.actor.system.traits.size]?.label;
+        if (!label) return;
+        const match = tag.textContent.match(new RegExp(`(?<![\\p{L}\\p{N}])${RegExp.escape(label)}(?![\\p{L}\\p{N}])`, "iu"));
+        if (!match) return;
+
+        const text = document.createElement("span");
+        text.classList.add("statblock-size-text");
+        text.textContent = match[0];
+        text.dataset.tooltip = "DND5E.Size";
+
+        // No form name, so the sheet's form doesn't submit it. The select holds the actor's own size, like dnd5e's
+        // edit mode; the text shows the size with active effects applied.
+        const source = this.actor.system._source.traits.size;
+        const select = document.createElement("select");
+        select.classList.add("statblock-size-select");
+        select.ariaLabel = game.i18n.localize("DND5E.Size");
+        for (const [key, config] of Object.entries(CONFIG.DND5E.actorSizes)) {
+            const option = document.createElement("option");
+            Object.assign(option, { value: key, textContent: config.label });
+            select.add(option);
+        }
+        select.value = source;
+
+        const before = tag.textContent.slice(0, match.index);
+        const after = tag.textContent.slice(match.index + match[0].length);
+        tag.replaceChildren(before, text, select, after);
+        tag.classList.add("statblock-editable");
+
+        const stopEditing = () => {
+            tag.classList.remove("statblock-editing");
+            select.value = source;
+        };
+        text.addEventListener("click", () => {
+            tag.classList.add("statblock-editing");
+            select.focus();
+            // Open the list right away. Browsers can refuse this; the select is still there to click then.
+            try {
+                select.showPicker();
+            } catch (e) {}
+        });
+        select.addEventListener("change", event => {
+            event.stopPropagation();
+            const size = select.value;
+            stopEditing();
+            if (size !== source) this.actor.update({ "system.traits.size": size });
+        });
+        select.addEventListener("keydown", event => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            stopEditing();
+        });
+        select.addEventListener("blur", stopEditing);
+    }
+
+    /**
      * Show current and temporary hit points in the HP entry. Clicking either number edits both at once; without
      * temporary hit points, their field shows only while editing.
      * When the stat block override shows a Temp HP entry instead of HP (2024), its value is the editable temp HP.
@@ -464,8 +667,9 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
      * between them, and Enter or leaving the group saves them in one update. Escape discards the changes.
      * @param {HTMLElement} container  Element holding the numbers.
      * @param {{input: HTMLInputElement, text: HTMLElement}[]} numbers
+     * @param {(inputs: HTMLInputElement[]) => void} [save]  Saves the typed values; by default to the actor.
      */
-    #makeEditable(container, numbers) {
+    #makeEditable(container, numbers, save = inputs => this.#saveNumbers(inputs)) {
         if (!this.isEditable) return;
         container.classList.add("statblock-editable");
         const inputs = numbers.map(n => n.input);
@@ -490,7 +694,7 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
         container.addEventListener("focusout", event => {
             if (!container.classList.contains("statblock-editing") || inputs.includes(event.relatedTarget)) return;
             container.classList.remove("statblock-editing");
-            if (!discard) this.#saveNumbers(inputs);
+            if (!discard) save(inputs);
             discard = false;
             // Show the current values again next time, in case nothing was saved
             for (const { input, text } of numbers) input.value = text.innerText;
