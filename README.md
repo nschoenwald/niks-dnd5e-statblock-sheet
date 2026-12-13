@@ -20,6 +20,16 @@ Based on [5e Statblock Sheet](https://github.com/Aioros/5e-statblock-sheet) by A
 
 ---
 
+## Installation
+
+This module isn't in Foundry's package browser. To install it, open **Add-on Modules** on Foundry's setup screen, click **Install Module**, paste this URL into **Manifest URL** and click **Install**:
+
+```
+https://github.com/nschoenwald/niks-dnd5e-statblock-sheet/releases/latest/download/module.json
+```
+
+---
+
 ## Features
 
 ### Two stat block sheets
