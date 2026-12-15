@@ -426,9 +426,9 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
     }
 
     /**
-     * Create a tracker for limited uses: a pip per use, filled while it is available, or an editable number if there
-     * are too many for pips. Clicking a pip works as in dnd5e's NPC header: the last filled pip is spent, an empty one
-     * is restored.
+     * Create a tracker for limited uses: a pip per use, empty while it is available and filled once spent (filled from
+     * the left), or an editable number if there are too many for pips. Clicking an empty pip spends the uses up to it,
+     * clicking the last filled pip restores it, and clicking an earlier filled pip restores the uses after it.
      * @param {object} config
      * @param {number} config.max                     Maximum uses.
      * @param {number} config.spent                   Spent uses.
@@ -461,11 +461,12 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
             const pip = document.createElement("button");
             pip.type = "button";
             pip.classList.add("pip");
-            pip.classList.toggle("filled", n <= value);
+            const used = n <= (max - value);
+            pip.classList.toggle("filled", used);
             pip.disabled = !this.isEditable;
             pip.ariaLabel = description;
-            pip.ariaPressed = String(n <= value);
-            pip.addEventListener("click", () => save(max - (n === value ? n - 1 : n)));
+            pip.ariaPressed = String(used);
+            pip.addEventListener("click", () => save(n === (max - value) ? n - 1 : n));
             tracker.append(pip);
         }
         return tracker;

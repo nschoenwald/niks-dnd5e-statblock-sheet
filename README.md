@@ -46,9 +46,9 @@ layouts of the two rule sets. Pick one in the NPC's sheet configuration, or set 
   them, or `=5` to set them. Tab moves between the two fields, Enter or clicking elsewhere saves, Escape cancels.
   Temporary hit points also show next to the hit points whenever the NPC has any.
 - Click the creature's size below its name to pick another one.
-- Small circles show what is left of limited uses, recharge abilities, limited spells ("1/Day Each"), legendary actions
-  and legendary resistances. Click a filled circle to spend a use, an empty one to restore it. With more than 10 uses
-  you get a number to edit instead.
+- Small circles track limited uses, recharge abilities, limited spells ("1/Day Each"), legendary actions and legendary
+  resistances: an empty circle is available, a filled one is used. Click an empty circle to use it, a filled one to
+  restore it. With more than 10 uses you get a number to edit instead.
 
 ### View controls
 

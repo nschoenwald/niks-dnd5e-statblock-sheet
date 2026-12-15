@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 14.4.1
+
+### Changed
+- **Uses circles turned around**: For limited uses, recharge, limited spells and legendary actions and resistances, an empty circle now means available and a filled circle means used. Click an empty circle to use it, a filled one to restore it.
+
 ## 14.4.0
 
 ### Added
