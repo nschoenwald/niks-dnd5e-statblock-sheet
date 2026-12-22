@@ -10,22 +10,42 @@
             "ZoomIn": "Vergrößern",
             "ZoomOut": "Verkleinern",
             "ZoomReset": "Zurücksetzen",
-            "TogglePortrait": "Porträt ein-/ausblenden"
+            "TogglePortrait": "Porträt ein-/ausblenden",
+            "ToggleUses": "Anwendungen ein-/ausblenden",
+            "Zoom": "Zoom",
+            "RollRecharge": "Aufladung würfeln"
         },
         "Settings": {
             "DefaultLayout": {
                 "Name": "Standard-Layout",
                 "Auto": "Eine Spalte",
-                "DoubleColumn": "Zwei Spalten"
+                "DoubleColumn": "Zwei Spalten",
+                "Hint": "Layout von NSCs ohne eigene Einstellung. Jeder Benutzer kann einen persönlichen Standard wählen."
             },
             "DefaultVisibleBiography": {
-                "Name": "Biografie standardmäßig anzeigen"
+                "Name": "Biografie standardmäßig anzeigen",
+                "Hint": "Zeigt die Biografie unter dem Werteblock bei NSCs ohne eigene Einstellung."
             },
             "DefaultZoom": {
-                "Name": "Standard-Zoom (%)"
+                "Name": "Standard-Zoom (%)",
+                "Hint": "Zoom von NSCs ohne eigene Einstellung. Jeder Benutzer kann einen persönlichen Standard wählen."
             },
             "ShowPortrait": {
-                "Name": "Porträt standardmäßig anzeigen"
+                "Name": "Porträt standardmäßig anzeigen",
+                "Hint": "Zeigt das Porträt neben dem Namen bei NSCs ohne eigene Einstellung. Lässt sich pro NSC in der Titelzeile des Werteblocks ändern."
+            },
+            "WorldDefault": "Standard der Welt",
+            "ShowUses": {
+                "Name": "Anwendungen standardmäßig anzeigen",
+                "Hint": "Zeigt die Kreise für begrenzte Anwendungen, Aufladung sowie legendäre Aktionen und Resistenzen bei NSCs ohne eigene Einstellung. Lässt sich pro NSC in der Titelzeile des Werteblocks ändern."
+            },
+            "UserLayout": {
+                "Name": "Mein Standard-Layout",
+                "Hint": "Dein eigenes Standard-Layout, das statt dem der Welt gilt."
+            },
+            "UserZoom": {
+                "Name": "Mein Standard-Zoom",
+                "Hint": "Dein eigener Standard-Zoom, der statt dem der Welt gilt. Praktisch bei sehr großen oder kleinen Bildschirmen."
             }
         }
     }

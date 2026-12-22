@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## 14.5.0
+
+### Added
+- **Hide the uses circles**: A new icon in the stat block's title row shows or hides the circles for limited uses, recharge and legendary actions and resistances. It is remembered per NPC like the portrait and the two columns, and on by default. A new world setting changes that default.
+- **Roll recharge**: A spent recharge ability shows a dice button that rolls its recharge.
+- **Conditions and death saves**: Conditions and concentration show below the creature's type, and so do the death saves of important NPCs at 0 hit points.
+- **Drag to the hotbar**: Drag the name of an attack, action or feature to the hotbar to make a macro.
+- **Your own defaults**: Every user can set a personal default layout and zoom.
+- **Public biography**: The biography below the stat block includes the public one.
+- All settings have a description now.
+
+### Changed
+- **Faster sheets**: Stat blocks open and update faster, without elements popping in late.
+- **Clearer icons**: The title row icons work with the keyboard, and inactive ones are dimmed, so they are easy to tell apart on light and dark sheets.
+- Edit mode uses the size you gave D&D 5e's own NPC sheets, separate from the stat block's size.
+- Clicking the portrait shows it in full size. It is the token's image if you chose that in edit mode, and videos work, too.
+
+### Fixed
+- Players who can only view an NPC could roll its abilities, saves and skills.
+- Secret text in descriptions was missing for GMs and owners.
+- The hit point maximum ignored bonuses to it.
+- Long names no longer run under the icons in the title row.
+- Large stat blocks no longer open partly below the screen.
+- The saved window size was sometimes overwritten when a window was minimized or the browser window got smaller.
+- Special characters in item names could break the stat block.
+- The name of some actions appeared in the middle of the text.
+- Escape while editing hit points or the size closed the window instead of only cancelling.
+- Spells link to the right copy when several features grant the same spell.
+
 ## 14.4.1
 
 ### Changed

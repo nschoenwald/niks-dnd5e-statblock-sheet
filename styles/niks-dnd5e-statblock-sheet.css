@@ -7,7 +7,7 @@
     flex-direction: column;
 }
 
-.actor.niks-statblock-sheet:not(.editable) .tab-body {
+.actor.niks-statblock-sheet:not(.editable, .limited) .tab-body {
     display: none;
 }
 
@@ -47,8 +47,14 @@
 .actor.niks-statblock-sheet .statblock-portrait {
     position: relative;
     z-index: 1;
+    flex: none;
     width: 80px;
-    margin-right: 10px;
+
+    :is(img, video) {
+        display: block;
+        width: 100%;
+        cursor: pointer;
+    }
 }
 
 .actor.niks-statblock-sheet.editable .inventory-element .items-section .pips {
@@ -71,74 +77,124 @@
     line-height: normal;
     font-size: var(--dnd5e-journal-h3-size);
     font-family: var(--dnd5e-font-roboto-slab);
-    position: relative;
     display: flex;
     align-items: center;
+    gap: 8px;
+}
 
-    .statblock-control {
-        display: inline;
-        position: absolute;
+/* Long names wrap instead of running under the controls */
+.actor.niks-statblock-sheet .statblock-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+/* View toggles and zoom in the title row */
+.actor.niks-statblock-sheet .statblock.npc .statblock-controls {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-16);
+
+    button {
+        width: 22px;
+        height: 22px;
+        min-height: 0;
+        padding: 0;
+        color: inherit;
         cursor: pointer;
 
-        &.toggle-biography {
-            right: 0;
-
-            .visible-bio & {
-                color: var(--color-text-light-1);
-                text-shadow: var(--dnd5e-color-gold) 1px 0 10px;
-            }
+        /* Toggles that are off are dimmed. Opacity works on light and dark sheets alike. */
+        &[aria-pressed="false"]:not(:hover, :focus-visible) {
+            opacity: 0.45;
         }
 
-        &.toggle-portrait {
-            right: 60px;
-
-            .visible-portrait & {
-                color: var(--color-text-light-1);
-                text-shadow: var(--dnd5e-color-gold) 1px 0 10px;
-            }
+        &[aria-pressed="true"] {
+            text-shadow: 0 0 6px var(--dnd5e-color-gold);
         }
 
-        &.toggle-doublecolumn {
-            right: 30px;
-
-            .double-column & {
-                color: var(--color-text-light-1);
-                text-shadow: var(--dnd5e-color-gold) 1px 0 10px;
-            }
+        &:hover {
+            text-shadow: 0 0 6px var(--dnd5e-color-gold);
         }
 
-        &.zoom-container {
-            right: 90px;
-            width: 90px;
-            height: 20px;
-            display: flex;
-            flex-direction: row-reverse;
-            justify-content: space-between;
-
-            &:not(:hover) {
-                * {
-                    display: none;
-                }
-
-                &::after {
-                    font-family: var(--font-awesome);
-                    content: "\f002";
-                }
-            }
-
-            &:hover * {
-                display: inline;
-            }
-
-            .zoom-label {
-                line-height: 0.9;
-                font-size: smaller;
-            }
+        &:focus-visible {
+            outline: 1px solid currentcolor;
         }
+    }
+
+    /* dnd5e hides icons in stat block titles */
+    i {
+        display: inline;
     }
 }
 
+/* The zoom controls open over the title when the magnifier is hovered or focused with the keyboard */
+.actor.niks-statblock-sheet .statblock.npc .statblock-zoom {
+    position: relative;
+    display: flex;
+
+    .statblock-zoom-panel {
+        position: absolute;
+        z-index: 2;
+        inset: -3px 0 auto auto;
+        display: none;
+        align-items: center;
+        padding: 2px;
+        border: 1px solid var(--dnd5e-statblock-border);
+        border-radius: 4px;
+        background: var(--dnd5e-background-card);
+        color: var(--dnd5e-statblock-text-header);
+    }
+
+    &:is(:hover, :has(:focus-visible)) .statblock-zoom-panel {
+        display: flex;
+    }
+
+    .zoom-label {
+        width: 40px;
+        font-size: var(--font-size-12);
+        font-variant: normal;
+    }
+}
+
+/* Conditions, concentration and death saves below the tag line */
+.actor.niks-statblock-sheet .statblock .statblock-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-block: 4px;
+    color: var(--dnd5e-statblock-text-primary);
+}
+
+.actor.niks-statblock-sheet .statblock .statblock-condition {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px 1px 3px;
+    border: 1px solid var(--dnd5e-statblock-border);
+    border-radius: 4px;
+
+    img {
+        width: 16px;
+        height: 16px;
+        border: none;
+        object-fit: contain;
+        /* Status icons are white; on a light sheet they need a dark background */
+        background: #333;
+        border-radius: 2px;
+    }
+}
+
+.actor.niks-statblock-sheet .statblock .statblock-death-saves {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .actor.niks-statblock-sheet .statblock.npc .statblock-actions-title {
+    break-after: avoid;
     font-size: var(--dnd5e-journal-h4-size);
 }
 
@@ -253,6 +309,32 @@
     }
 }
 
+/* Rolls the recharge of a spent ability */
+.actor.niks-statblock-sheet .statblock .statblock-recharge {
+    display: inline;
+    pointer-events: auto;
+    cursor: pointer;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    margin-right: 4px;
+    color: var(--statblock-pip-color);
+
+    i {
+        display: inline;
+    }
+
+    &:is(:hover, :focus-visible) {
+        text-shadow: 0 0 5px var(--statblock-pip-color);
+    }
+}
+
+/* The reveal button of secret blocks only works in the item's own sheet */
+.actor.niks-statblock-sheet .statblock-action secret-block .reveal {
+    display: none;
+}
+
 /* The color of the stat block's section titles, which dnd5e sets for both themes and rule sets */
 .actor.niks-statblock-sheet .statblock {
     --statblock-pip-color: var(--dnd5e-statblock-text-header);
@@ -268,4 +350,9 @@
     .actor.niks-statblock-sheet .double-column .rules-2024 .abilities {
         grid: none;
     }
+}
+
+/* Uses toggle in the title row */
+.actor.niks-statblock-sheet:not(.visible-uses) .statblock .statblock-uses {
+    display: none !important;
 }

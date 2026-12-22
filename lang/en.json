@@ -10,22 +10,42 @@
             "ZoomIn": "Zoom In",
             "ZoomOut": "Zoom Out",
             "ZoomReset": "Reset",
-            "TogglePortrait": "Toggle Portrait"
+            "TogglePortrait": "Toggle Portrait",
+            "ToggleUses": "Toggle Uses",
+            "Zoom": "Zoom",
+            "RollRecharge": "Roll Recharge"
         },
         "Settings": {
             "DefaultLayout": {
                 "Name": "Default Layout",
                 "Auto": "Single Column",
-                "DoubleColumn": "Two Columns"
+                "DoubleColumn": "Two Columns",
+                "Hint": "Layout of NPCs without their own setting. Users can choose a personal default."
             },
             "DefaultVisibleBiography": {
-                "Name": "Show Biography by Default"
+                "Name": "Show Biography by Default",
+                "Hint": "Shows the biography below the stat block on NPCs without their own setting."
             },
             "DefaultZoom": {
-                "Name": "Default Zoom (%)"
+                "Name": "Default Zoom (%)",
+                "Hint": "Zoom of NPCs without their own setting. Users can choose a personal default."
             },
             "ShowPortrait": {
-                "Name": "Show Portrait by Default"
+                "Name": "Show Portrait by Default",
+                "Hint": "Shows the portrait next to the name on NPCs without their own setting. Can be changed per NPC in the stat block's title row."
+            },
+            "WorldDefault": "World default",
+            "ShowUses": {
+                "Name": "Show Uses by Default",
+                "Hint": "Shows the circles for limited uses, recharge and legendary actions and resistances on NPCs without their own setting. Can be changed per NPC in the stat block's title row."
+            },
+            "UserLayout": {
+                "Name": "My Default Layout",
+                "Hint": "Your own default layout, used instead of the world's."
+            },
+            "UserZoom": {
+                "Name": "My Default Zoom",
+                "Hint": "Your own default zoom, used instead of the world's. Handy for very large or small screens."
             }
         }
     }
