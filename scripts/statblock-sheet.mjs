@@ -99,7 +99,9 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
             return;
         }
 
-        const previous = this.#renderedMode;
+        // Foundry keeps the sheet object when the window is closed, so a reopened sheet still knows its last mode. Its
+        // window is new, though, and has to be built like the first time.
+        const previous = options.isFirstRender ? null : this.#renderedMode;
         this.#renderedMode = this._mode;
         const isModeChange = previous !== this._mode;
         if (isModeChange && requestedParts) options.parts = Object.keys(this._configureRenderParts(options));
@@ -110,7 +112,7 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
     /**
      * Does a part have to be rendered in the current mode?
      * @param {string} id
-     * @param {number|null} previous  Mode of the previous render; null if there is none.
+     * @param {number|null} previous  Mode of the previous render of this window; null if there is none.
      * @returns {boolean}
      */
     #isPartNeeded(id, previous) {

@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 14.5.1
+
+### Fixed
+- **Broken edit mode**: Edit mode lost its layout if the NPC's sheet had been closed and opened again before.
+
 ## 14.5.0
 
 ### Added
