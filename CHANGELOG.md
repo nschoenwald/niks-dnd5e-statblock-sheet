@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 14.5.2
 
 ### Changed
 - **No secrets in the stat block**: Secret blocks in descriptions and the biography no longer show in the stat block, not even for GMs and owners. They are still there in edit mode.
