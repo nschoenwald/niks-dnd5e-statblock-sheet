@@ -4,6 +4,8 @@ import { SheetPreferences } from "./preferences.mjs";
 import { getViewDefaults } from "./settings.mjs";
 import { StatblockEnhancer } from "./statblock-enhancer.mjs";
 
+const TextEditor = foundry.applications.ux.TextEditor.implementation;
+
 /** Parts that only view mode shows. All others belong to edit mode, except SHARED_PARTS. */
 const VIEW_PARTS = new Set(["statblock", "biographyView"]);
 
@@ -157,10 +159,24 @@ export class StatblockSheet extends dnd5e.applications.actor.NPCActorSheet {
         }
         // Enriched only while it is visible
         if (options.parts.includes("biographyView") && context.view.visibleBiography) {
-            const { enriched } = await this._prepareBiographyContext({ rollData: context.rollData }, options);
-            context.biographyView = { ...enriched, showLabel: !!(enriched.value && enriched.public) };
+            context.biographyView = await this.#prepareBiographyView(context.rollData);
         }
         return context;
+    }
+
+    /**
+     * Prepare the biography below the stat block. Like the stat block, and unlike dnd5e's biography tab, it leaves out
+     * secrets for everyone, including the NPC's owners. They are still in edit mode.
+     * @param {object} rollData
+     * @returns {Promise<{public: string, value: string, showLabel: boolean}>}
+     */
+    async #prepareBiographyView(rollData) {
+        const { biography } = this.actor.system.details;
+        const options = { secrets: false, relativeTo: this.actor, rollData };
+        const [publicText, value] = await Promise.all(
+            [biography.public, biography.value].map(async text => (await TextEditor.enrichHTML(text, options)).trim())
+        );
+        return { public: publicText, value, showLabel: !!(value && publicText) };
     }
 
     /** @inheritDoc */

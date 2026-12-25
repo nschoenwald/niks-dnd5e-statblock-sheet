@@ -55,7 +55,8 @@ layouts of the two rule sets. Pick one in the NPC's sheet configuration, or set 
   also gets its death saves there: click the label to roll, the circles to set them.
 
 Players who can view an NPC but don't own it see the same stat block, without using items or rolling the NPC's
-abilities. Secret text in descriptions shows only to the GM and the NPC's owners.
+abilities. Secret blocks in descriptions and the biography don't show in the stat block for anyone, not even the GM;
+switch to edit mode to read them.
 
 ### View controls
 
